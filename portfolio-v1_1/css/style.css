@@ -2187,10 +2187,12 @@ body:has(> .exam-session-page) > :is(.top-navbar, .footer) {
 }
 
 .exam-session-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100svh;
   max-width: 1400px;
   margin-inline: auto;
-  padding-block: clamp(16px, 4vw, 44px);
+  padding-block: clamp(10px, 2.3svh, 28px);
 }
 
 .exam-session-heading {
@@ -2199,18 +2201,32 @@ body:has(> .exam-session-page) > :is(.top-navbar, .footer) {
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .exam-session-heading h1 {
   margin: 0;
-  font-size: clamp(1.65rem, 3vw, 2.75rem);
+  font-size: clamp(1.4rem, 3vw, 2.75rem);
+}
+
+.exam-session-page > .exam-test:has(.exam-question:not([hidden])) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-block: clamp(10px, 2svh, 24px);
 }
 
 .exam-question:not([hidden]) {
   display: grid;
+  flex: 1;
+  align-content: start;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  grid-template-rows: auto auto auto var(--exam-answer-row, auto) auto;
+  gap: clamp(6px, 1.2svh, 12px);
+}
+
+.exam-question:has(.exam-code-editor) {
+  --exam-answer-row: minmax(88px, 1fr);
 }
 
 .exam-progress {
@@ -2235,7 +2251,12 @@ body:has(> .exam-session-page) > :is(.top-navbar, .footer) {
   min-width: 0;
 }
 
+.exam-question-text > .exam-prompt {
+  margin-bottom: 0;
+}
+
 .exam-question-text .exam-code {
+  max-height: min(30svh, 260px);
   margin-top: 10px;
 }
 
@@ -2253,6 +2274,38 @@ body:has(> .exam-session-page) > :is(.top-navbar, .footer) {
   border: 1px solid var(--color-border);
   background: #fff;
   object-fit: contain;
+}
+
+.exam-question .exam-diagram img {
+  max-height: clamp(84px, 23svh, 240px);
+}
+
+@media (max-width: 600px) {
+  .exam-session-heading {
+    gap: 8px;
+  }
+
+  .exam-session-heading h1 {
+    font-size: clamp(1.1rem, 4vw, 1.4rem);
+  }
+
+  .exam-session-heading .exam-back,
+  .exam-session-page .exam-actions .button {
+    padding-inline: 8px;
+    font-size: 0.72rem;
+  }
+
+  .exam-question-context {
+    gap: 8px;
+  }
+
+  .exam-question-text > .exam-prompt {
+    font-size: 1rem;
+  }
+
+  .exam-question .exam-diagram img {
+    max-height: clamp(76px, 19svh, 160px);
+  }
 }
 
 .exam-diagram figcaption {
@@ -2278,12 +2331,21 @@ body:has(> .exam-session-page) > :is(.top-navbar, .footer) {
 
 .exam-question textarea {
   width: 100%;
+  min-height: 0;
   padding: 10px 12px;
   border: 1px solid var(--color-border-strong);
   background-color: var(--color-surface);
   color: var(--color-text-bright);
   font: inherit;
-  resize: vertical;
+  resize: none;
+}
+
+.exam-question textarea:not(.exam-code-editor) {
+  max-width: 38rem;
+}
+
+.exam-question textarea.exam-code-editor {
+  height: 100%;
 }
 
 .exam-question textarea:focus-visible {
@@ -2298,14 +2360,29 @@ body:has(> .exam-session-page) > :is(.top-navbar, .footer) {
   tab-size: 4;
 }
 
-.exam-session-page .exam-code-editor {
-  min-height: clamp(200px, 38svh, 540px);
-}
-
 .exam-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+@media (min-width: 620px) and (max-height: 480px) {
+  .exam-question:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto var(--exam-answer-row, auto) auto;
+    grid-template-areas:
+      "progress progress"
+      "context label"
+      "context response"
+      "context actions";
+    column-gap: 16px;
+  }
+
+  .exam-question > .exam-progress { grid-area: progress; }
+  .exam-question > .exam-question-context { grid-area: context; }
+  .exam-question > .exam-response-label { grid-area: label; }
+  .exam-question > textarea { grid-area: response; }
+  .exam-question > .exam-actions { grid-area: actions; }
 }
 
 .exam-review {

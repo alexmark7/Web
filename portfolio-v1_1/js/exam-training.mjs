@@ -91,7 +91,6 @@ function initializeTest(training, course) {
     showQuestionMaterials(form, question);
     responseLabel.textContent = java ? "Your Java code" : "Your answer";
     response.classList.toggle("exam-code-editor", java);
-    response.rows = java ? 9 : 4;
     response.spellcheck = !java;
     response.autocapitalize = java ? "off" : "sentences";
     response.wrap = java ? "off" : "soft";
