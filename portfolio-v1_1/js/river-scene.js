@@ -3,6 +3,9 @@
   "use strict";
 
   const imageDirectory = new URL("../images/optimized/", document.currentScript.src);
+  const snapshotURL = new URL("river-scene-snapshot", document.currentScript.src).href;
+  // Bump the version when the composite or its source artwork changes.
+  const snapshotVersion = "1";
   const decodedImages = new Map();
   const clamp = (minimum, value, maximum) => Math.max(minimum, Math.min(value, maximum));
   const mix = (start, end, amount) => start + (end - start) * amount;
@@ -24,6 +27,33 @@
       })());
     }
     return decodedImages.get(url);
+  }
+
+  async function openSnapshotCache() {
+    try {
+      return await window.caches?.open("portfolio-river-scene");
+    } catch {
+      return null;
+    }
+  }
+
+  async function restoreSnapshot(cache, key) {
+    try {
+      const response = await cache.match(snapshotURL);
+      if (response?.headers.get("X-Scene-Key") !== key) return null;
+      return await createImageBitmap(await response.blob());
+    } catch {
+      return null;
+    }
+  }
+
+  function storeSnapshot(cache, key, canvas) {
+    // One lossless snapshot per site path keeps the cache bounded.
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const response = new Response(blob, { headers: { "X-Scene-Key": key } });
+      cache.put(snapshotURL, response).catch(() => {});
+    }, "image/png");
   }
 
   function makeLayer(width, height, density) {
@@ -342,9 +372,21 @@
     let pending = Promise.resolve();
     let resizeTimer = 0;
 
+    function showPainting(painting, geometry, key) {
+      canvas.width = painting.width;
+      canvas.height = painting.height;
+      canvas.style.top = `${geometry.top}px`;
+      canvas.style.width = `${geometry.width}px`;
+      canvas.style.height = `${geometry.sceneHeight}px`;
+      canvas.getContext("2d").drawImage(painting, 0, 0);
+      canvas.dataset.sceneReady = "true";
+      canvas.dataset.painted = "true";
+      paintedKey = key;
+    }
+
     canvas.prepareScenery = () => {
       const geometry = measureScene(background);
-      const key = JSON.stringify(geometry);
+      const key = `${snapshotVersion}:${JSON.stringify(geometry)}`;
       if (key === paintedKey) {
         // A resize can return to the already-painted size while a different
         // size is still decoding. Keep that older request from replacing it.
@@ -359,6 +401,19 @@
       const request = ++generation;
       pendingKey = key;
       pending = (async () => {
+        // Resize passes already have a painting to keep visible while redrawing.
+        const cache = paintedKey ? null : await openSnapshotCache();
+        const snapshot = cache && await restoreSnapshot(cache, key);
+        if (snapshot) {
+          try {
+            if (request !== generation) return pending;
+            showPainting(snapshot, geometry, key);
+          } finally {
+            snapshot.close();
+          }
+          return;
+        }
+        if (request !== generation) return pending;
         const [water, forest, details, stroke, splatter, mist] = await Promise.all([
           loadPainting("watercolor-river", geometry.density),
           loadPainting("watercolor-river-forest-autumn", geometry.density),
@@ -374,15 +429,10 @@
         drawBankDetails(painting.context, details, geometry);
         drawForest(painting.context, forest, mist, geometry);
         if (request !== generation) return pending;
-        canvas.width = painting.canvas.width;
-        canvas.height = painting.canvas.height;
-        canvas.style.top = `${geometry.top}px`;
-        canvas.style.width = `${geometry.width}px`;
-        canvas.style.height = `${geometry.sceneHeight}px`;
-        canvas.getContext("2d").drawImage(painting.canvas, 0, 0);
-        canvas.dataset.sceneReady = "true";
-        canvas.dataset.painted = "true";
-        paintedKey = key;
+        showPainting(painting.canvas, geometry, key);
+        if (cache && water && forest && details && stroke && splatter && mist) {
+          storeSnapshot(cache, key, painting.canvas);
+        }
       })().finally(() => {
         if (request === generation) pendingKey = "";
       });

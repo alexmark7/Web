@@ -88,6 +88,11 @@ body {
   transition: opacity 240ms ease;
 }
 
+/* A refreshed page can show the prepared artwork immediately. */
+:where(html[data-scenery-reload]) .background {
+  transition: none;
+}
+
 /* Reveal the light artwork together once its images have been decoded. */
 html[data-theme="light"]:not([data-scenery-ready]) .background {
   opacity: 0;
@@ -493,6 +498,7 @@ html[data-theme="light"] :is(.watercolor-clouds, .watercolor-ink, .watercolor-ch
 
   html[data-theme="light"] .background::after {
     animation: sun-sway var(--sun-sway-duration) ease-in-out infinite alternate;
+    animation-delay: var(--scenery-motion-delay, 0s);
     will-change: transform, translate;
   }
 }
@@ -509,6 +515,7 @@ html[data-theme="light"] :is(.watercolor-clouds, .watercolor-ink, .watercolor-ch
 
     html[data-theme="light"]:not([data-stable-viewport]) .background::after {
       animation: sun-follow-scenery 1s linear both, sun-sway var(--sun-sway-duration) ease-in-out infinite alternate;
+      animation-delay: 0s, var(--scenery-motion-delay, 0s);
       animation-timeline: scroll(root block), auto;
       animation-range: normal, normal;
     }
@@ -588,7 +595,7 @@ html[data-theme="light"] :is(.watercolor-clouds, .watercolor-ink, .watercolor-ch
 
   html[data-theme="light"] .watercolor-cloud {
     animation: cloud-drift var(--cloud-duration) ease-in-out infinite alternate;
-    animation-delay: var(--cloud-delay);
+    animation-delay: calc(var(--cloud-delay, 0s) + var(--scenery-motion-delay, 0s));
     will-change: transform;
   }
 
@@ -986,7 +993,6 @@ main h1,
 .top-navbar a:focus-visible,
 .button:focus-visible,
 .selected-project-box:focus-visible,
-.game-choice:focus-visible,
 .footer a:focus-visible {
   outline: 2px solid var(--color-text-bright);
   outline-offset: 4px;
@@ -1005,7 +1011,6 @@ main h1,
 /* Theme-matched pigment keeps unblurred cards readable over the scenery. */
 .selected-project-box,
 .project-box,
-.game-choice,
 .website-picture,
 .information-box,
 .contact-box,
@@ -1118,9 +1123,8 @@ main h1,
 
 .skill-groups {
   display: grid;
-  width: 100%;
-  max-width: 960px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  container: skill-groups / inline-size;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 192px), 1fr));
   gap: 28px 24px;
   align-items: start;
 }
@@ -1129,10 +1133,21 @@ main h1,
   min-width: 0;
 }
 
+.skill-group-development .skill-list {
+  max-width: 260px;
+}
+
 .skill-group h3 {
   margin-bottom: 16px;
   font-size: 0.9rem;
   text-transform: uppercase;
+}
+
+/* Two 192px columns plus their gap. */
+@container skill-groups (min-width: 408px) {
+  .skill-group-development {
+    grid-column: -2;
+  }
 }
 
 .selected-projects-heading {
@@ -1153,6 +1168,7 @@ main h1,
   gap: 20px;
 }
 
+.skill-groups,
 .selected-projects-grid,
 .project-boxes {
   width: 100%;
@@ -1464,6 +1480,66 @@ li.skill-networking {
   color: #53d2c8;
 }
 
+li.skill-docker {
+  border-color: #2699df;
+  background-color: #05121e;
+  color: #66c6ff;
+}
+
+li.skill-bash {
+  border-color: #70a949;
+  background-color: #0d1608;
+  color: #9cde73;
+}
+
+li.skill-python {
+  border-color: #4b77bd;
+  background-color: #091222;
+  color: #8cb0f4;
+}
+
+li.skill-yaml {
+  border-color: #cb5366;
+  background-color: #18070b;
+  color: #f2808e;
+}
+
+li.skill-virtualisation {
+  border-color: #8170d0;
+  background-color: #100d1c;
+  color: #baadfc;
+}
+
+li.skill-kubernetes {
+  border-color: #5175da;
+  background-color: #080f20;
+  color: #83a8ff;
+}
+
+li.skill-rest-apis {
+  border-color: #d98257;
+  background-color: #1a0f08;
+  color: #ffac83;
+}
+
+li.skill-mqtt {
+  border-color: #ab70c5;
+  background-color: #160b1c;
+  color: #db9ef2;
+}
+
+li.skill-sql {
+  border-color: #3ba783;
+  background-color: #061911;
+  color: #75dfba;
+}
+
+li.skill-ci-cd {
+  border-color: #c19642;
+  background-color: #180f04;
+  color: #f2c777;
+}
+
 li.skill-pc-hardware {
   border-color: #1aaad6;
   background-color: #031116;
@@ -1607,6 +1683,66 @@ html[data-theme="light"] li.skill-networking {
   color: #005448;
   border-color: #118a7e;
   background-color: #91e2d0;
+}
+
+html[data-theme="light"] li.skill-docker {
+  color: #064b74;
+  border-color: #3590c5;
+  background-color: #abe2ff;
+}
+
+html[data-theme="light"] li.skill-bash {
+  color: #37551b;
+  border-color: #78a64c;
+  background-color: #d0edae;
+}
+
+html[data-theme="light"] li.skill-python {
+  color: #1d4478;
+  border-color: #5980b7;
+  background-color: #bbd1f5;
+}
+
+html[data-theme="light"] li.skill-yaml {
+  color: #7e2438;
+  border-color: #c66375;
+  background-color: #f7bdc5;
+}
+
+html[data-theme="light"] li.skill-virtualisation {
+  color: #473577;
+  border-color: #8873c0;
+  background-color: #dcd2fb;
+}
+
+html[data-theme="light"] li.skill-kubernetes {
+  color: #253d8d;
+  border-color: #5c78c6;
+  background-color: #c3d3ff;
+}
+
+html[data-theme="light"] li.skill-rest-apis {
+  color: #77360f;
+  border-color: #cd8a62;
+  background-color: #f8c7aa;
+}
+
+html[data-theme="light"] li.skill-mqtt {
+  color: #612677;
+  border-color: #ae78bd;
+  background-color: #ebc8f4;
+}
+
+html[data-theme="light"] li.skill-sql {
+  color: #215844;
+  border-color: #4e9e7c;
+  background-color: #bcebd8;
+}
+
+html[data-theme="light"] li.skill-ci-cd {
+  color: #644306;
+  border-color: #ad8745;
+  background-color: #f4dda5;
 }
 
 html[data-theme="light"] li.skill-pc-hardware {
@@ -1920,457 +2056,289 @@ html[data-theme="light"] li.skill-adobe {
   margin-bottom: 24px;
 }
 
-/*  Browser game page */
+/*  Exam training */
 /* ----------------------------------------------------------------------------------------- */
 
-.game-section {
-  padding-top: 30px;
-  padding-bottom: clamp(48px, 6vw, 90px);
-}
-
-.game-choices {
+.exam-preview.project-preview {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0px, 1fr));
-  gap: 20px;
+  align-content: center;
 }
 
-.game-choice {
-  appearance: none;
-  -webkit-tap-highlight-color: transparent;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  align-items: center;
-  width: 100%;
-  min-width: 0px;
-  padding: 22px;
+.exam-preview-sheet {
+  display: grid;
   border: 1px solid var(--color-border);
-  border-radius: 0px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.exam-preview-sheet > span {
+  padding: 10px 14px;
+}
+
+.exam-preview-sheet > span + span {
+  border-top: 1px solid var(--color-border);
+}
+
+.exam-preview-sheet strong {
+  margin-inline-end: 8px;
+  color: var(--color-text-bright);
+  font-family: "Courier New", monospace;
+}
+
+.exam-preview-title {
   color: var(--color-text-bright);
   font-family: "Chakra Petch", "IBM Plex Sans", Arial, sans-serif;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 600;
-  cursor: pointer;
-  transition:
-    transform 200ms ease,
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
 }
 
-.game-choice .project-preview {
-  width: auto;
-  max-width: 100%;
-  height: 210px;
-  object-fit: contain;
+.exam-heading {
+  margin-bottom: clamp(24px, 4vw, 40px);
 }
 
-.game-choice:hover,
-.game-choice:focus-visible {
-  transform: translateY(-4px);
-  border-color: var(--color-text-bright);
-  background-color: var(--color-card-surface-hover);
-}
-
-.game-choice[aria-pressed="true"] {
-  border-color: var(--color-text-bright);
-  background-color: var(--color-card-surface-hover);
-}
-
-.game-action {
-  display: flex;
-  justify-content: center;
-  min-height: 36px;
-  margin-top: 42px;
-}
-
-/* Animate selection changes in both directions, without replaying on game switches. */
-.game-button-entry {
-  display: inline-block;
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-}
-
-.game-action.is-visible .game-button-entry {
-  visibility: visible;
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .game-button-entry {
-    transition:
-      opacity 180ms ease-in,
-      transform 180ms ease-in,
-      visibility 0s linear 180ms;
-  }
-
-  .game-action.is-visible .game-button-entry {
-    transition:
-      opacity 350ms ease-out,
-      transform 350ms ease-out,
-      visibility 0s;
-  }
-}
-
-.game-play-button {
-  appearance: none;
-  -webkit-tap-highlight-color: transparent;
-  min-width: 220px;
-  padding: 17px 36px;
-  font-size: 1rem;
-  background-color: var(--game-button-background, var(--color-background));
-  border-color: var(--game-button-background, var(--color-border-strong));
-  color: var(--game-button-foreground, var(--color-text-bright));
-  /* Use the selected colour immediately on reveal; crossfade only on game switches. */
-  transition: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .game-action.is-switching .game-play-button {
-    transition:
-      background-color 180ms ease,
-      border-color 180ms ease,
-      color 180ms ease;
-  }
-}
-
-.game-action .game-play-button:not(:disabled):is(:hover, :focus-visible) {
-  background-color: var(--game-button-hover);
-  border-color: var(--game-button-hover);
-  color: var(--game-button-foreground);
-}
-
-.game-play-button:disabled {
-  cursor: not-allowed;
-}
-
-/* Match the status button to the selected game. */
-.game-action[data-game="Pong"] {
-  --game-button-background: #5d87ee;
-  --game-button-hover: #7397f2;
-  --game-button-foreground: #071021;
-}
-
-.game-action[data-game="Space Defender"] {
-  --game-button-background: #f18a2a;
-  --game-button-hover: #f7a653;
-  --game-button-foreground: #1c1005;
-}
-
-.game-action[data-game="Snake"] {
-  --game-button-background: #77c98c;
-  --game-button-hover: #94d6a4;
-  --game-button-foreground: #07150c;
-}
-
-/* Snake plays over the landscape with a border around its reachable cells. */
-html.snake-open {
-  overflow: hidden;
-}
-
-html.snake-open main,
-html.snake-open .game-action .game-play-button,
-html.snake-open .footer,
-html.snake-open .top-navbar,
-html.snake-open .ascii-ufo {
-  visibility: hidden;
-}
-
-.snake-dialog {
-  --snake-grid: rgba(180, 206, 155, 0.12);
-  --snake-body: #81ad82;
-  --snake-head: #b4ce9b;
-  --snake-eye: #112018;
-  --snake-outline: rgba(0, 0, 0, 0.6);
-  --snake-panel: rgba(8, 11, 16, 0.94);
-  --snake-gutter: clamp(12px, 3vw, 36px);
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: max(12px, env(safe-area-inset-top)) max(var(--snake-gutter), env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(var(--snake-gutter), env(safe-area-inset-left));
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
-
-.snake-dialog[open] {
+.exam-courses {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-width: 680px;
+  gap: 16px;
+}
+
+[data-exam-page] [hidden] {
+  display: none;
+}
+
+.exam-course-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: 12px;
-}
-
-html[data-theme="light"] .snake-dialog {
-  --snake-grid: rgba(49, 93, 64, 0.13);
-  --snake-body: #5e895d;
-  --snake-head: #315d40;
-  --snake-eye: #f5f3e6;
-  --snake-outline: rgba(250, 248, 243, 0.75);
-  --snake-panel: rgba(250, 248, 243, 0.94);
-}
-
-.snake-dialog::backdrop {
-  background: transparent;
-}
-
-.snake-topbar,
-.snake-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.snake-topbar {
-  justify-content: space-between;
-}
-
-.snake-topbar h2 {
-  margin: 0;
-  font: 700 1.2rem "Courier New", monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.snake-actions .button {
-  min-height: 44px;
-  padding: 10px 16px;
-  font-size: 0.8rem;
-}
-
-.snake-exit {
-  flex-shrink: 0;
-  gap: 10px;
-}
-
-.snake-exit span {
-  font-size: 1.2rem;
-  line-height: 1;
-}
-
-.snake-play-area {
-  position: relative;
   min-width: 0;
-  min-height: 0;
-  padding-top: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.exam-course-picker legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.95rem;
+}
+
+.exam-course-option {
   display: grid;
-  place-items: center;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  padding: 13px 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-surface);
+  color: var(--color-text-bright);
+  cursor: pointer;
 }
 
-.snake-board {
-  position: relative;
-  border: 1px solid var(--color-border-strong);
-  background: transparent;
-  touch-action: none;
+.exam-course-option:has(input:checked) {
+  border-color: var(--color-text-bright);
+  background-color: var(--color-card-surface-hover);
 }
 
-.snake-board canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.snake-board canvas:focus-visible {
-  outline: 2px solid var(--snake-head);
+.exam-course-option:has(input:focus-visible) {
+  outline: 2px solid var(--color-text-bright);
   outline-offset: 3px;
 }
 
-.snake-stats {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 10px);
-  width: 100%;
-  height: 32px;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
+.exam-course-option input {
+  grid-row: span 2;
   margin: 0;
-  pointer-events: none;
 }
 
-.snake-stats > div {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
+.exam-course-code {
+  font-family: "Chakra Petch", "IBM Plex Sans", Arial, sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
 }
 
-.snake-stats dt {
-  font: 700 0.8rem "Courier New", monospace;
-  text-transform: uppercase;
-}
-
-.snake-stats dd {
-  margin: 0;
-  font: 600 1.6rem "Chakra Petch", sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-
-.snake-state {
-  position: absolute;
-  inset: 48px 0 0;
-  display: grid;
-  place-items: center;
-  padding: 8px;
-  text-align: center;
-}
-
-.snake-state[hidden] {
-  display: none;
-}
-
-.snake-state-content {
-  width: min(100%, 380px);
-  max-height: 100%;
-  padding: clamp(16px, 2.5vw, 28px);
-  border: 1px solid var(--color-border-strong);
-  background: var(--snake-panel);
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-
-.snake-state h3 {
-  margin: 10px 0;
-  font: 600 clamp(1.4rem, 3vw, 2rem) "Chakra Petch", sans-serif;
-}
-
-.snake-state p {
-  margin-bottom: 18px;
+.exam-course-name {
+  color: var(--color-text-muted);
   font-size: 0.9rem;
-  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.snake-state-cherry {
-  display: block;
-  margin-inline: auto;
+.exam-test {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-surface);
 }
 
-.snake-game-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  min-height: 24px;
+.exam-test h2 {
+  margin-bottom: 10px;
 }
 
-.snake-game-controls p,
-.snake-score-note {
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.5;
+.exam-test p {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
 }
 
-.snake-help-touch {
+body:has(> .exam-session-page) {
+  padding-inline: clamp(12px, 3vw, 40px);
+}
+
+body:has(> .exam-session-page) > :is(.top-navbar, .footer) {
   display: none;
 }
 
-.snake-actions .button:disabled,
-.snake-touch-controls button:disabled {
-  opacity: 0.45;
-  cursor: default;
+.exam-session-page {
+  min-height: 100svh;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-block: clamp(16px, 4vw, 44px);
 }
 
-.snake-scoreboard {
-  margin-top: 20px;
-  font-size: 0.8rem;
-  text-align: left;
+.exam-session-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 18px;
 }
 
-.snake-scoreboard summary {
-  cursor: pointer;
-  font: 700 0.8rem "Courier New", monospace;
+.exam-session-heading h1 {
+  margin: 0;
+  font-size: clamp(1.65rem, 3vw, 2.75rem);
 }
 
-.snake-scoreboard .snake-score-note {
+.exam-question:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.exam-progress {
+  margin-bottom: 0;
+}
+
+.exam-prompt {
+  margin: 0;
+  font-size: 1.1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.exam-question-context {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.exam-question-text {
+  min-width: 0;
+}
+
+.exam-question-text .exam-code {
   margin-top: 10px;
 }
 
-.snake-scoreboard table {
-  width: 100%;
-  margin: 12px 0;
-  border-collapse: collapse;
-  font: 700 0.8rem "Courier New", monospace;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.exam-diagram {
+  min-width: 0;
+  margin: 0;
 }
 
-.snake-scoreboard th,
-.snake-scoreboard td {
-  padding: 8px 4px;
-  border-bottom: 1px solid var(--color-border);
+.exam-diagram img {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 460px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  background: #fff;
+  object-fit: contain;
 }
 
-.snake-scoreboard :is(th, td):first-child {
-  text-align: left;
+.exam-diagram figcaption {
+  margin-top: 5px;
+  font-size: 0.85rem;
 }
 
-.snake-touch-controls {
-  display: none;
-  grid-template-columns: repeat(4, 44px);
-  justify-content: center;
-  gap: 6px;
-}
-
-.snake-touch-controls button {
-  min-height: 44px;
-  padding: 0;
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-card-surface);
+.exam-diagram a {
   color: var(--color-text-bright);
-  font: 700 1.4rem "Courier New", monospace;
-  cursor: pointer;
-  touch-action: none;
+  text-underline-offset: 3px;
 }
 
-.snake-touch-controls button:active {
-  background: var(--color-surface-hover);
+.exam-code {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  font-size: 0.875rem;
 }
 
-.snake-touch-controls button:focus-visible {
-  outline: 2px solid var(--snake-head);
+.exam-question textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-text-bright);
+  font: inherit;
+  resize: vertical;
+}
+
+.exam-question textarea:focus-visible {
+  outline: 2px solid var(--color-text-bright);
   outline-offset: 2px;
 }
 
-@media (pointer: coarse), (max-width: 600px) {
-  .snake-touch-controls { display: grid; }
-  .snake-game-controls { justify-content: space-between; }
-  .snake-game-controls p { max-width: 10ch; }
-  .snake-help-keyboard { display: none; }
-  .snake-help-touch { display: inline; }
+.exam-question .exam-code-editor,
+.exam-java-review :is(.exam-submitted, .exam-solution) {
+  font-family: "Courier New", monospace;
+  font-size: 0.9rem;
+  tab-size: 4;
 }
 
-@media (max-width: 400px) {
-  .snake-actions { gap: 6px; }
-  .snake-actions .button { padding-inline: 12px; }
-  .snake-game-controls p { font-size: 0.7rem; }
+.exam-session-page .exam-code-editor {
+  min-height: clamp(200px, 38svh, 540px);
 }
 
-@media (max-height: 520px) and (orientation: landscape) {
-  .snake-dialog[open] { gap: 6px; }
-  .snake-state-content {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px 16px;
-    width: min(100%, 560px);
-    padding: 12px 18px;
-    text-align: left;
-  }
-  .snake-state-cherry { display: none; }
-  .snake-state h3 { margin: 0; font-size: 1.2rem; }
-  .snake-state p { margin: 0; font-size: 0.8rem; }
-  .snake-state .snake-start { grid-column: 2; grid-row: 1 / span 2; padding: 12px 16px; }
-  .snake-scoreboard { grid-column: 1 / -1; margin-top: 0; }
+.exam-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exam-review {
+  margin: 16px 0 0;
+  padding-inline-start: 1.4em;
+}
+
+.exam-review-item {
+  padding-block: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.exam-review-item :is(.exam-code, .exam-diagram) {
+  margin-top: 8px;
+}
+
+.exam-review-item dl {
+  margin: 12px 0 0;
+}
+
+.exam-review-item dt {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.exam-review-item dd {
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.exam-review-item p {
+  margin-bottom: 0;
 }
 
 /*  Footer */
@@ -2576,10 +2544,6 @@ html[data-theme="light"] .footer-socials a:focus-visible {
 
 /* Phone layout */
 @media (max-width: 600px) {
-  .game-choices {
-    grid-template-columns: 1fr;
-  }
-
   .cv-skills {
     grid-template-columns: 1fr;
   }
@@ -2698,9 +2662,7 @@ html[data-theme="light"] .theme-icon-moon {
 
 /* Light mode background */
 html[data-theme="light"] .selected-project-box:hover,
-html[data-theme="light"] .selected-project-box:focus-visible,
-html[data-theme="light"] .game-choice:hover,
-html[data-theme="light"] .game-choice:focus-visible {
+html[data-theme="light"] .selected-project-box:focus-visible {
   border-color: var(--color-text-muted);
 }
 
@@ -2717,25 +2679,6 @@ html[data-theme="light"] .ascii-ufo {
 html[data-theme="light"] .website-code {
   background-color: rgba(16, 20, 25, 0.94);
   color: #f1f2f2;
-}
-
-/* Game button colours in light mode */
-html[data-theme="light"] .game-action[data-game="Pong"] {
-  --game-button-background: #2854b0;
-  --game-button-hover: #1e438f;
-  --game-button-foreground: #fff;
-}
-
-html[data-theme="light"] .game-action[data-game="Space Defender"] {
-  --game-button-background: #974600;
-  --game-button-hover: #7c3800;
-  --game-button-foreground: #fff;
-}
-
-html[data-theme="light"] .game-action[data-game="Snake"] {
-  --game-button-background: #28633b;
-  --game-button-hover: #204f30;
-  --game-button-foreground: #fff;
 }
 
 /* Short colour transitions for browsers without snapshot crossfades. */
@@ -2867,8 +2810,6 @@ html[data-theme="light"] .game-action[data-game="Snake"] {
   .top-navbar nav a,
   .top-navbar nav a span,
   .button,
-  .game-choice,
-  .game-play-button:disabled,
   .selected-project-box,
   .footer-links a,
   .theme-toggle,
@@ -2881,9 +2822,6 @@ html[data-theme="light"] .game-action[data-game="Snake"] {
     transition: none;
   }
 
-  .game-choice:hover,
-  .game-choice:focus-visible,
-  .game-play-button:disabled:hover,
   .theme-toggle:hover svg {
     transform: none;
   }
@@ -2898,9 +2836,7 @@ html[data-theme="light"] .button {
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
 }
 
-html[data-theme="light"] :is(
-  .selected-project-box, .game-choice
-):is(:hover, :focus-visible) {
+html[data-theme="light"] .selected-project-box:is(:hover, :focus-visible) {
   box-shadow: 0 7px 22px rgba(0, 0, 0, 0.1);
 }
 

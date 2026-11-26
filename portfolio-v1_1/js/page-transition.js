@@ -5,9 +5,10 @@
   const page = document.documentElement;
   const folder = new URL("./", window.location.href);
   const files = ["index.html", "projects.html", "cv.html", "about-me.html",
-    "portfolio-website.html", "browser-game.html"];
+    "portfolio-website.html", "exam-training.html", "exam-test.html"];
   const savedPages = new Map();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reloadScrollKey = "portfolio-reload-scroll";
   let shownUrl = new URL(window.location.href);
   let pageRequest;
   let pageNumber = 0;
@@ -88,6 +89,31 @@
       scrollTimer = 0;
       rememberScroll();
     }, 200);
+  }
+
+  function rememberReloadScroll() {
+    if (shownUrl.href !== window.location.href) return;
+    rememberScroll();
+    // A reload can copy the history entry before the pagehide handler runs.
+    try {
+      window.sessionStorage.setItem(reloadScrollKey, JSON.stringify({
+        url: shownUrl.href, x: window.scrollX, y: window.scrollY,
+      }));
+    } catch {
+      // Fall back to the last position saved in history.
+    }
+  }
+
+  function reloadScrollPosition() {
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(reloadScrollKey));
+      if (saved?.url === shownUrl.href && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        return saved;
+      }
+    } catch {
+      // Storage may be unavailable.
+    }
+    return window.history.state?.portfolioScroll;
   }
 
   function hashTarget(url) {
@@ -219,6 +245,18 @@
     }
   }
 
+  function loadExamTraining() {
+    const training = document.querySelector("[data-exam-page]");
+    if (!training) return;
+    const course = shownUrl.searchParams.get("course");
+    import("./exam-training.mjs").then(({ initializeExamTraining }) => {
+      if (training.isConnected) initializeExamTraining(training, course);
+    }).catch(() => {
+      training.querySelector(".exam-status").textContent = "Practice test couldn’t load. Refresh to try again.";
+    });
+  }
+
+  document.addEventListener("portfolio-page-change", loadExamTraining);
   document.addEventListener("DOMContentLoaded", () => {
     const heading = navigationHeading(shownUrl);
     try {
@@ -228,9 +266,14 @@
       // The site still works without remembering the previous heading.
     }
     savedPages.set(pageKey(shownUrl), document.documentElement.outerHTML);
+    loadExamTraining();
     const canLoadPages = ["http:", "https:"].includes(window.location.protocol);
     if (canLoadPages) {
       window.history.scrollRestoration = "manual";
+      if (page.hasAttribute("data-scenery-reload")) {
+        const savedPosition = reloadScrollPosition();
+        if (savedPosition) moveToContent(shownUrl, savedPosition);
+      }
       rememberScroll();
     }
 
@@ -265,6 +308,7 @@
 
     if (!canLoadPages) return;
     window.addEventListener("scroll", scheduleScrollSave, { passive: true });
+    window.addEventListener("pagehide", rememberReloadScroll);
     window.addEventListener("popstate", event => {
       const url = new URL(window.location.href);
       if (pageKey(url) === pageKey(shownUrl)) {

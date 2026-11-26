@@ -4,6 +4,7 @@
 
   const page = document.documentElement;
   const storageKey = "portfolio-theme";
+  const motionKey = "portfolio-scenery-motion-start";
   const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
   let savedTheme = null;
   let transitionTimer = 0;
@@ -107,6 +108,19 @@
     return systemTheme.matches ? "light" : "dark";
   }
 
+  function syncSceneryMotion() {
+    const now = Date.now();
+    let start = now;
+    try {
+      const saved = Number(window.sessionStorage.getItem(motionKey));
+      if (saved > 0 && saved <= now) start = saved;
+      else window.sessionStorage.setItem(motionKey, String(start));
+    } catch {
+      // Animate normally when storage is unavailable.
+    }
+    page.style.setProperty("--scenery-motion-delay", `${start - now}ms`);
+  }
+
   function updateButton() {
     const button = document.querySelector(".theme-toggle");
     if (!button) return;
@@ -133,6 +147,7 @@
     const update = () => {
       if (number !== requestNumber) return;
       const actuallyChanged = page.dataset.theme !== theme;
+      if (actuallyChanged && theme === "light") syncSceneryMotion();
       page.dataset.theme = theme;
       updateButton();
       if (actuallyChanged) document.dispatchEvent(new Event("portfolio-theme-change"));
@@ -181,6 +196,10 @@
     if (isTheme(stored)) savedTheme = stored;
   } catch {
     // Storage may be blocked by the browser.
+  }
+
+  if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    page.dataset.sceneryReload = "true";
   }
 
   // Set the theme early to avoid a flash of the wrong colours.

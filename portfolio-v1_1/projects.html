@@ -21,7 +21,6 @@
     <script src="js/river-scene.js" defer></script>
     <script src="js/background.js" defer></script>
     <script src="js/ufo.js" defer></script>
-    <script src="js/game-selector.js" defer></script>
     <title>Projects | Alexander Mankvard</title>
   </head>
 
@@ -92,58 +91,25 @@
           </div>
         </article>
 
-        <!-- WEB1 game previews -->
-        <article id="browser-game" class="project-box blurred-box">
-          <svg class="project-preview" viewBox="67 52 666 396" width="666" height="396" role="img" aria-label="Arcade-style previews of Pong, Space Defender, and Snake">
-            <rect x="70" y="55" width="660" height="390" rx="16" fill="var(--preview-panel, #101010)" stroke="var(--preview-muted, #aaa99f)" stroke-width="2"/>
-            <text x="400" y="95" fill="var(--preview-foreground, #e9e4d8)" font-family="Courier New, monospace" font-size="22" letter-spacing="3" text-anchor="middle">BROWSER GAMES</text>
-            <svg x="93" y="119" width="192" height="292" viewBox="93 119 192 292">
-              <rect x="94" y="120" width="190" height="290" fill="var(--preview-screen, #070707)" stroke="var(--preview-divider, #4b4b4b)"/>
-              <text x="189" y="154" fill="var(--preview-foreground, #e9e4d8)" font-family="Courier New, monospace" font-size="18" text-anchor="middle">PONG</text>
-              <path d="M189 180v194" stroke="var(--preview-divider, #666666)" stroke-width="2" stroke-dasharray="9 10"/>
-              <rect x="115" y="224" width="9" height="62" fill="var(--preview-foreground, #e9e4d8)"/>
-              <rect x="254" y="271" width="9" height="62" fill="var(--preview-foreground, #e9e4d8)"/>
-              <circle cx="164" cy="260" r="7" fill="var(--preview-blue, #5d87ee)"/>
-              <path d="M143 260h11" stroke="var(--preview-blue, #5d87ee)" stroke-width="2" opacity="0.7"/>
-            </svg>
-            <svg x="304" y="119" width="192" height="292" viewBox="304 119 192 292">
-              <rect x="305" y="120" width="190" height="290" fill="var(--preview-screen, #070707)" stroke="var(--preview-divider, #4b4b4b)"/>
-              <text x="400" y="148" fill="var(--preview-foreground, #e9e4d8)" font-family="Courier New, monospace" font-size="16" text-anchor="middle">SPACE DEFENDER</text>
-              <g fill="var(--preview-orange, #f18a2a)">
-                <path d="M338 205h8v-8h8v8h8v-8h8v8h8v17h-8v8h-8v-8h-8v8h-8v-8h-8z"/>
-                <path d="M394 205h8v-8h8v8h8v-8h8v8h8v17h-8v8h-8v-8h-8v8h-8v-8h-8z"/>
-                <path d="M450 205h8v-8h8v8h8v-8h8v8h8v17h-8v8h-8v-8h-8v8h-8v-8h-8z"/>
-              </g>
-              <circle cx="337" cy="280" r="2" fill="var(--preview-muted, #aaa99f)"/>
-              <circle cx="470" cy="270" r="2" fill="var(--preview-muted, #aaa99f)"/>
-              <rect x="397" y="278" width="6" height="26" fill="var(--preview-foreground, #e9e4d8)"/>
-              <path d="M394 324h12v12h25v12h-62v-12h25z" fill="var(--preview-blue, #5d87ee)"/>
-              <path d="M335 374h130" stroke="var(--preview-divider, #666666)" stroke-width="2"/>
-            </svg>
-            <svg x="515" y="119" width="192" height="292" viewBox="515 119 192 292">
-              <rect x="516" y="120" width="190" height="290" fill="var(--preview-screen, #070707)" stroke="var(--preview-divider, #4b4b4b)"/>
-              <text x="611" y="154" fill="var(--preview-foreground, #e9e4d8)" font-family="Courier New, monospace" font-size="18" text-anchor="middle">SNAKE</text>
-              <image href="images/cherry-sprite.svg" x="552" y="188" width="28" height="28"/>
-              <path d="M552 349h76v-65h38" fill="none" stroke="var(--preview-green, #77c98c)" stroke-width="18" stroke-linecap="square" stroke-linejoin="miter"/>
-              <rect x="658" y="275" width="19" height="19" fill="var(--preview-green, #77c98c)"/>
-              <circle cx="669" cy="281" r="2" fill="var(--preview-eye, #07150c)"/>
-            </svg>
-          </svg>
+        <article id="exam-training" class="project-box blurred-box">
+          <div class="project-preview exam-preview" aria-hidden="true">
+            <div class="exam-preview-sheet">
+              <span class="exam-preview-title">Exam Training</span>
+              <span><strong>PRO1</strong> Programming</span>
+              <span><strong>WEB1</strong> Web Development</span>
+            </div>
+          </div>
           <div class="project-details">
             <p class="project-number">Project #02</p>
-            <h2>Browser Game</h2>
-            <p>
-              A browser arcade with playable Snake and planned Pong and Space Defender games
-              built with JavaScript.
-            </p>
+            <h2>Exam Training</h2>
+            <p>A practice space for the PRO1 and WEB1 exams.</p>
             <ul class="project-skill-list">
+              <li class="skill-java">Java</li>
               <li class="skill-html">HTML</li>
               <li class="skill-css">CSS</li>
               <li class="skill-javascript">JavaScript</li>
             </ul>
-            <a class="button project-button" href="browser-game.html" aria-label="View project: Browser Games"
-              >View project →</a
-            >
+            <a class="button project-button" href="exam-training.html">Open exam training →</a>
           </div>
         </article>
 
@@ -211,10 +177,21 @@
               <li><strong>Habit tracker:</strong> daily check-ins and progress over time.</li>
             </ul>
             <ul class="project-skill-list">
+              <li class="skill-linux">Linux</li>
+              <li class="skill-docker">Docker</li>
+              <li class="skill-bash">Bash</li>
+              <li class="skill-python">Python</li>
               <li class="skill-html">HTML</li>
               <li class="skill-css">CSS</li>
               <li class="skill-javascript">JavaScript</li>
-              <li class="skill-git">Git</li>
+              <li class="skill-yaml">YAML</li>
+              <li class="skill-networking">Networking</li>
+              <li class="skill-virtualisation">Virtualisation</li>
+              <li class="skill-kubernetes">Kubernetes</li>
+              <li class="skill-rest-apis">REST APIs</li>
+              <li class="skill-mqtt">MQTT</li>
+              <li class="skill-sql">SQL</li>
+              <li class="skill-ci-cd">CI/CD</li>
             </ul>
             <button class="button project-button" type="button" disabled>Coming soon</button>
           </div>
@@ -239,7 +216,7 @@
         <h2 id="footer-projects-heading">Projects</h2>
         <div class="footer-project-links footer-links">
           <a href="projects.html#portfolio-website">Portfolio Website</a>
-          <a href="projects.html#browser-game">Browser Game</a>
+          <a href="projects.html#exam-training">Exam Training</a>
           <a href="https://alexmark7.github.io/hjemmeside/" target="_blank" rel="noopener noreferrer">Pokémon Card Collector</a>
           <a href="projects.html">View all projects →</a>
         </div>

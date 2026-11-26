@@ -296,9 +296,31 @@
   let windowEnd = 0;
   let previousChange = null;
 
-  // Old versions saved an entire document's stars. Regenerate the same seeded
-  // pattern instead of restoring or serializing thousands of decorative nodes.
-  try { window.sessionStorage.removeItem("portfolio-star-background"); } catch {}
+  const starPositionsKey = "portfolio-star-positions";
+  const savedPositions = new Map();
+  // Seeded stars can be recreated. Keep a bounded record of stars that moved.
+  try {
+    const positions = JSON.parse(window.sessionStorage.getItem(starPositionsKey) || "[]");
+    for (const [index, left, rowOffset] of positions.slice(0, SETTINGS.maximumStars)) {
+      if (Number.isSafeInteger(index) && index >= 0 && Number.isFinite(left)
+        && left >= 1 && left <= 99 && Number.isFinite(rowOffset)
+        && rowOffset >= 0 && rowOffset <= 1) {
+        savedPositions.set(index, { left, rowOffset });
+      }
+    }
+  } catch {
+    // The seeded field also works without browser storage.
+  }
+
+  function saveStarPositions() {
+    if (!savedPositions.size) return;
+    const positions = Array.from(savedPositions, ([index, { left, rowOffset }]) => [index, left, rowOffset]);
+    try {
+      window.sessionStorage.setItem(starPositionsKey, JSON.stringify(positions));
+    } catch {
+      // A blocked write cannot interrupt navigation.
+    }
+  }
 
   function randomBetween(minimum, maximum, random = Math.random) {
     return minimum + random() * (maximum - minimum);
@@ -355,10 +377,14 @@
   function createStar(index) {
     const random = startingRandom(index);
     const star = document.createElement("span");
+    const left = randomBetween(1, 99, random);
+    const offset = random();
+    const saved = savedPositions.get(index);
+    const rowOffset = saved?.rowOffset ?? offset;
     const state = {
       index,
-      left: randomBetween(1, 99, random),
-      top: 8 + (index + random()) * spacing,
+      left: saved?.left ?? left,
+      top: 8 + (index + rowOffset) * spacing,
       opacity: 0,
       lastChanged: 0,
       timers: new Set(),
@@ -472,9 +498,13 @@
     } while (Math.abs((state.left - oldLeft) / 100 * areaWidth) < minimumDistance && ++attempts < 20);
     // Keep a relocated star in its owned row so recycling an offscreen row
     // can never remove a star that moved into the visible part of another row.
-    state.top = 8 + (state.index + Math.random()) * spacing;
+    const rowOffset = Math.random();
+    state.top = 8 + (state.index + rowOffset) * spacing;
     star.style.left = `${state.left.toFixed(2)}%`;
     star.style.top = `${state.top.toFixed(1)}px`;
+    savedPositions.delete(state.index);
+    savedPositions.set(state.index, { left: state.left, rowOffset });
+    if (savedPositions.size > SETTINGS.maximumStars) savedPositions.delete(savedPositions.keys().next().value);
   }
 
   function changeStar(star) {
@@ -542,7 +572,10 @@
   document.addEventListener("portfolio-viewport-change", updateStarArea);
   window.addEventListener("load", updateStarArea);
   window.addEventListener("pageshow", updateStarArea);
-  window.addEventListener("pagehide", pause);
+  window.addEventListener("pagehide", () => {
+    saveStarPositions();
+    pause();
+  });
   document.addEventListener("portfolio-page-change", updateStarArea);
   document.addEventListener("portfolio-theme-change", () => {
     pause();

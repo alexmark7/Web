@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark light">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Set the theme before loading CSS. -->
+    <script src="js/theme.js"></script>
+    <meta name="description" content="Exam training and practice exercises for PRO1 and WEB1.">
+    <script src="js/viewport.js" defer></script>
+    <script src="js/page-transition.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml" sizes="any">
+    <script src="js/navbar.js" defer></script>
+    <script src="js/river-scene.js" defer></script>
+    <script src="js/background.js" defer></script>
+    <script src="js/ufo.js" defer></script>
+    <title>Exam Training | Alexander Mankvard</title>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <!-- Dark-mode background -->
+    <div class="background" aria-hidden="true">
+      <div id="ascii-stars"></div>
+    </div>
+
+    <!-- Projects stays active on project detail pages. -->
+    <header class="top-navbar">
+      <a class="portfolio-name" href="index.html">Portfolio</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html"><span>Home</span></a>
+        <a href="projects.html" aria-current="location"><span>Projects</span></a>
+        <a class="cv-link" href="cv.html"><span>CV</span></a>
+        <a href="about-me.html"><span>About Me</span></a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch to light mode" hidden>
+        <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2 M4.93 4.93l1.42 1.42 M17.65 17.65l1.42 1.42 M4.93 19.07l1.42-1.42 M17.65 6.35l1.42-1.42"></path>
+        </svg>
+        <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main id="main-content" class="content" tabindex="-1">
+      <header class="page-heading exam-heading">
+        <h1>Exam Training</h1>
+        <p>Take a practice test for PRO1 or WEB1.</p>
+        <a class="button" href="projects.html#exam-training">Back to projects</a>
+      </header>
+
+      <section class="exam-courses" data-exam-page="courses" aria-label="Exam practice">
+        <fieldset class="exam-course-picker" disabled>
+          <legend>Choose a course</legend>
+          <label class="exam-course-option">
+            <input type="radio" name="exam-course" value="pro1" checked>
+            <span class="exam-course-code">PRO1</span>
+            <span class="exam-course-name">Programming</span>
+          </label>
+          <label class="exam-course-option">
+            <input type="radio" name="exam-course" value="web1">
+            <span class="exam-course-code">WEB1</span>
+            <span class="exam-course-name">Web Development</span>
+          </label>
+        </fieldset>
+
+        <section class="exam-test blurred-box" aria-labelledby="exam-test-title">
+          <h2 id="exam-test-title">PRO1 practice test</h2>
+          <p class="exam-status" role="status">Loading practice test…</p>
+          <a class="button exam-start" href="exam-test.html?course=pro1" hidden>Start test</a>
+        </section>
+      </section>
+    </main>
+
+    <!-- Shared footer -->
+    <footer class="footer content">
+      <nav class="footer-navigation footer-links" aria-labelledby="footer-navigation-heading">
+        <h2 id="footer-navigation-heading">Navigate</h2>
+        <a href="index.html">Home</a>
+        <a href="projects.html">Projects</a>
+        <a href="cv.html">CV</a>
+        <a href="about-me.html">About Me</a>
+      </nav>
+
+      <nav class="footer-projects" aria-labelledby="footer-projects-heading">
+        <h2 id="footer-projects-heading">Projects</h2>
+        <div class="footer-project-links footer-links">
+          <a href="projects.html#portfolio-website">Portfolio Website</a>
+          <a href="projects.html#exam-training">Exam Training</a>
+          <a href="https://alexmark7.github.io/hjemmeside/" target="_blank" rel="noopener noreferrer">Pokémon Card Collector</a>
+          <a href="projects.html">View all projects →</a>
+        </div>
+      </nav>
+
+      <nav class="footer-socials" aria-labelledby="footer-socials-heading">
+        <h2 id="footer-socials-heading">Socials</h2>
+        <div class="footer-social-links">
+          <a class="social-instagram" href="https://www.instagram.com/alex.b_m/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <img src="images/instagram-icon.svg" alt="" width="16" height="16" draggable="false">
+          </a>
+          <a class="social-linkedin" href="https://www.linkedin.com/in/alexander-mankvard-874a15248/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <img src="images/linkedin-icon.svg" alt="" width="16" height="16" draggable="false">
+          </a>
+          <a class="social-github" href="https://github.com/alexmark7" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <img src="images/github-icon.svg" alt="" width="16" height="16" draggable="false">
+          </a>
+        </div>
+      </nav>
+
+      <div class="footer-info">
+        <p>&copy; 2026 My Portfolio</p>
+        <a href="mailto:alexander.mankvard@gmail.com">alexander.mankvard@gmail.com</a>
+      </div>
+    </footer>
+  </body>
+</html>
