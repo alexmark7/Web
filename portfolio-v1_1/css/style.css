@@ -1143,10 +1143,10 @@ main h1,
   text-transform: uppercase;
 }
 
-/* Two 192px columns plus their gap. */
-@container skill-groups (min-width: 408px) {
-  .skill-group-development {
-    grid-column: -2;
+/* Span the first group when the grid fits exactly two columns. */
+@container skill-groups (408px <= width < 624px) {
+  .skill-group-professional {
+    grid-column: 1 / -1;
   }
 }
 
