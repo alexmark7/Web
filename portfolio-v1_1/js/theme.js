@@ -153,7 +153,7 @@
       if (actuallyChanged) document.dispatchEvent(new Event("portfolio-theme-change"));
     };
 
-    if (!changed || document.readyState === "loading") {
+    if (!changed) {
       update();
       if (theme === "light") prepareLightScenery("high");
       else prepareDarkScenery();
@@ -198,12 +198,15 @@
     // Storage may be blocked by the browser.
   }
 
-  if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
-    page.dataset.sceneryReload = "true";
+  // The page head already selected the first-paint colours.
+  requestedTheme = savedTheme || preferredTheme();
+  page.dataset.theme = requestedTheme;
+  if (requestedTheme === "light") {
+    syncSceneryMotion();
+    prepareLightScenery();
+  } else {
+    prepareDarkScenery();
   }
-
-  // Set the theme early to avoid a flash of the wrong colours.
-  applyTheme(savedTheme || preferredTheme());
 
   document.addEventListener("DOMContentLoaded", () => {
     const button = document.querySelector(".theme-toggle");
