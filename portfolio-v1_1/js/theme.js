@@ -88,7 +88,7 @@
     const riverReady = sceneryScriptsReady.then(async () => {
       if (requestedTheme !== "light") return;
       try {
-        await document.querySelector(".watercolor-river")?.prepareScenery?.();
+        await document.querySelector("canvas.watercolor-river")?.prepareScenery?.();
       } catch {
         // Missing decorative artwork must not prevent switching themes.
       }

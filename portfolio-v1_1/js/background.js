@@ -20,12 +20,8 @@
   }
   background.append(distantClouds, clouds);
 
-  const ink = document.createElement("div");
-  ink.className = "watercolor-ink";
-  ink.setAttribute("aria-hidden", "true");
-  const tree = document.createElement("div");
-  tree.className = "watercolor-cherry-tree";
-  tree.setAttribute("aria-hidden", "true");
+  const ink = background.querySelector(".watercolor-ink");
+  const tree = background.querySelector(".watercolor-cherry-tree");
   // Keep the moon and other scenery available if this optional painter fails to load.
   const river = window.createPortfolioRiverScene?.(background) || document.createElement("canvas");
   river.className = "watercolor-river";
@@ -43,7 +39,7 @@
     flock.setAttribute("aria-hidden", "true");
     birds.append(flock);
   }
-  background.append(birds, ink, river, sunMist, lowerSunMist, tree);
+  background.append(birds, river, sunMist, lowerSunMist);
 
   const moon = document.createElement("div");
   moon.className = "night-moon";
@@ -228,7 +224,6 @@
     // settle gently into the foreground as the visitor approaches the footer.
     const treeSize = Number.parseFloat(getComputedStyle(tree).width) || 0;
     treeTravel = treeSize * 0.8 + 8;
-    tree.style.setProperty("--tree-travel", `${treeTravel}px`);
     const navbar = document.querySelector(".top-navbar");
     background.style.setProperty("--cloud-clearance", `${(navbar?.getBoundingClientRect().height || 76) + 16}px`);
     if (!usesNativeScroll() && document.documentElement.dataset.theme !== "light") {
@@ -254,6 +249,14 @@
     if (navbar) observer.observe(navbar);
   }
   measureSun();
+  if (document.documentElement.hasAttribute("data-reload-tree")) {
+    // Let the restored scroll position reach the scenery before resuming motion.
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.documentElement.removeAttribute("data-reload-tree");
+      });
+    });
+  }
 })();
 
 /* A bounded star field follows the viewport in document coordinates. */

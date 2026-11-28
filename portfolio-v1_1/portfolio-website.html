@@ -19,16 +19,33 @@
         page.dataset.theme = theme;
         if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
           page.dataset.sceneryReload = "true";
+          if (theme === "light") {
+            try {
+              const preview = JSON.parse(sessionStorage.getItem("portfolio-river-preview-1"));
+              if (preview?.viewport === window.innerWidth) {
+                page.style.setProperty("--river-preview-image", `url("${preview.image}")`);
+                page.style.setProperty("--river-preview-offset", `${preview.offset}px`);
+                page.style.setProperty("--river-preview-height", `${preview.height}px`);
+                page.style.setProperty("--river-preview-width", `${preview.width}px`);
+                page.dataset.riverPreview = "true";
+              }
+              const scroll = JSON.parse(sessionStorage.getItem("portfolio-reload-scroll"));
+              if (scroll?.url === location.href && scroll.viewport === window.innerWidth && scroll.treeTransform) {
+                page.style.setProperty("--reload-tree-transform", scroll.treeTransform);
+                page.dataset.reloadTree = "true";
+              }
+            } catch {}
+          }
         }
       })();
     </script>
-    <script src="js/theme.js" defer></script>
     <meta
       name="description"
       content="The steps I took to build my portfolio website, with screenshots and code examples."
     >
     <script src="js/viewport.js" defer></script>
     <script src="js/page-transition.js" defer></script>
+    <script src="js/theme.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -47,6 +64,9 @@
     <!-- Dark-mode background -->
     <div class="background" aria-hidden="true">
       <div id="ascii-stars"></div>
+      <div class="watercolor-ink"></div>
+      <div class="watercolor-river watercolor-river-preview"></div>
+      <div class="watercolor-cherry-tree"></div>
     </div>
 
     <!-- Projects stays active on project detail pages. -->
@@ -868,21 +888,14 @@ window.<span class="code-function">addEventListener</span>(<span class="code-str
             timing feeling right.
           </p>
           <p>
-            The current text starts fading as soon as a page is clicked, while
-            the next page and its pictures load at the same time. Once both
-            are ready, the main content and footer are copied into the current document:
+            The current page stays visible while the next page and its pictures
+            load. When they are ready, JavaScript replaces the main content
+            and footer and gently fades in the new content.
           </p>
           <pre
             class="website-code code-js blurred-box"
-          ><code><span class="code-keyword">const</span> loadingPage = <span class="code-function">readPage</span>(url, request.signal).<span class="code-function">then</span>(<span class="code-keyword">async</span> nextPage =&gt; {
-  <span class="code-keyword">await</span> <span class="code-function">prepareImages</span>(nextPage, url);
-  <span class="code-keyword">return</span> nextPage;
-});
-
-<span class="code-keyword">const</span> [nextPage] = <span class="code-keyword">await</span> Promise.<span class="code-function">all</span>([
-  loadingPage,
-  <span class="code-function">fadeContent</span>(<span class="code-value">false</span>)
-]);
+          ><code><span class="code-keyword">const</span> nextPage = <span class="code-keyword">await</span> <span class="code-function">readPage</span>(url, request.signal);
+<span class="code-keyword">await</span> <span class="code-function">prepareImages</span>(nextPage, url, request.signal);
 
 <span class="code-keyword">for</span> (<span class="code-keyword">const</span> name <span class="code-keyword">of</span> [<span class="code-string">"main"</span>, <span class="code-string">"footer"</span>]) {
   document.<span class="code-function">querySelector</span>(name).<span class="code-function">replaceWith</span>(
@@ -890,15 +903,12 @@ window.<span class="code-function">addEventListener</span>(<span class="code-str
   );
 }</code></pre>
           <p>
-            Fading a whole container affected the blur behind its boxes. I
-            changed this so the words and pictures fade and move a little. The
-            box backgrounds, borders, and divider lines fade at the same time,
-            but the blur stays still. The old content fades out over 100
-            milliseconds, then the new content rises gently into place over
-            160 milliseconds. Nearby rows appear together, with a short delay
-            for the rows below. There is no coloured cover over the page.
+            An earlier version animated individual words, pictures, and box
+            borders to preserve the blur behind each box. The outgoing content
+            faded over 100 milliseconds, and nearby rows rose into place over
+            160 milliseconds with a short delay for the rows below.
           </p>
-          <p>The fade-in uses these animation settings:</p>
+          <p>The earlier fade-in also moved each item up by eight pixels.</p>
           <pre
             class="website-code code-js blurred-box"
           ><code>item.<span class="code-function">animate</span>([
@@ -911,9 +921,8 @@ window.<span class="code-function">addEventListener</span>(<span class="code-str
   easing: <span class="code-string">"cubic-bezier(0.22, 0.61, 0.36, 1)"</span>
 });</code></pre>
           <p>
-            For a box or divider, I fade the border colour to transparent
-            instead of fading the whole container. This leaves its size and
-            blur unchanged:
+            Fading the border colour kept the size and blur of boxes and dividers
+            in place.
           </p>
           <pre
             class="website-code code-js blurred-box"
@@ -925,8 +934,8 @@ item.<span class="code-function">animate</span>(
   <span class="code-function">fadeSettings</span>(item, appearing)
 );</code></pre>
           <p>
-            The shared CSS still gives the boxes and buttons
-            their dark-mode background and light blur:
+            At that point the shared CSS gave the boxes and buttons their
+            dark-mode background and light blur.
           </p>
           <pre
             class="website-code code-css blurred-box"

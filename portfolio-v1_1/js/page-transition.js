@@ -7,6 +7,7 @@
   const files = ["index.html", "projects.html", "cv.html", "about-me.html",
     "portfolio-website.html", "exam-training.html", "exam-test.html"];
   const savedPages = new Map();
+  const canLoadPages = ["http:", "https:"].includes(window.location.protocol);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const reloadScrollKey = "portfolio-reload-scroll";
   let shownUrl = new URL(window.location.href);
@@ -57,15 +58,15 @@
 
   // Only fade visible page containers. Keep the scenery and navbar in place.
   // This avoids scanning and animating every word, badge and border on long pages.
-  async function fadeContent(appearing) {
+  async function fadeContentIn() {
     if (reducedMotion.matches || !Element.prototype.animate) return;
     const targets = contentParts().filter(part => {
       const bounds = part.getBoundingClientRect();
       return bounds.bottom > 0 && bounds.top < window.innerHeight;
     });
     const currentAnimations = targets.map(part => part.animate(
-      appearing ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }],
-      { duration: appearing ? 240 : 110, easing: "ease-out", fill: "both" }
+      [{ opacity: 0.7 }, { opacity: 1 }],
+      { duration: 240, easing: "ease-out", fill: "both" }
     ));
     animations.push(...currentAnimations);
     await Promise.all(currentAnimations.map(animation => animation.finished.catch(() => {})));
@@ -96,8 +97,11 @@
     rememberScroll();
     // A reload can copy the history entry before the pagehide handler runs.
     try {
+      const tree = page.dataset.theme === "light" && document.querySelector(".watercolor-cherry-tree");
       window.sessionStorage.setItem(reloadScrollKey, JSON.stringify({
         url: shownUrl.href, x: window.scrollX, y: window.scrollY,
+        viewport: window.innerWidth,
+        treeTransform: tree ? getComputedStyle(tree).transform : null,
       }));
     } catch {
       // Fall back to the last position saved in history.
@@ -200,13 +204,9 @@
     const timeout = window.setTimeout(() => request.abort(), 10000);
 
     try {
-      // Load the next page and its pictures while the current page fades out.
-      const loadingPage = readPage(url, request.signal).then(async nextPage => {
-        await prepareImages(nextPage, url, request.signal);
-        return nextPage;
-      });
-      for (const part of contentParts()) part.inert = true;
-      const [nextPage] = await Promise.all([loadingPage, fadeContent(false)]);
+      // Keep the current page visible and interactive while its replacement loads.
+      const nextPage = await readPage(url, request.signal);
+      await prepareImages(nextPage, url, request.signal);
       if (number !== pageNumber) return;
       if (request.signal.aborted) throw new Error("The page request timed out.");
 
@@ -223,7 +223,7 @@
       for (const part of contentParts()) part.inert = true;
       moveToContent(url, position);
       document.dispatchEvent(new Event("portfolio-page-change"));
-      await fadeContent(true);
+      await fadeContentIn();
       if (number !== pageNumber) return;
       stopFade();
       const main = document.querySelector("main");
@@ -256,6 +256,15 @@
     });
   }
 
+  // The HTML and layout are ready here, even if later deferred scripts are loading.
+  if (canLoadPages) {
+    window.history.scrollRestoration = "manual";
+    if (page.hasAttribute("data-scenery-reload")) {
+      const savedPosition = reloadScrollPosition();
+      if (savedPosition) moveToContent(shownUrl, savedPosition);
+    }
+  }
+
   document.addEventListener("portfolio-page-change", loadExamTraining);
   document.addEventListener("DOMContentLoaded", () => {
     const heading = navigationHeading(shownUrl);
@@ -267,15 +276,7 @@
     }
     savedPages.set(pageKey(shownUrl), document.documentElement.outerHTML);
     loadExamTraining();
-    const canLoadPages = ["http:", "https:"].includes(window.location.protocol);
-    if (canLoadPages) {
-      window.history.scrollRestoration = "manual";
-      if (page.hasAttribute("data-scenery-reload")) {
-        const savedPosition = reloadScrollPosition();
-        if (savedPosition) moveToContent(shownUrl, savedPosition);
-      }
-      rememberScroll();
-    }
+    if (canLoadPages) rememberScroll();
 
     document.addEventListener("click", event => {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey

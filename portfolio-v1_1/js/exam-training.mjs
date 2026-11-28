@@ -5,6 +5,26 @@ import { createPracticeRound } from "./exam-session.mjs";
 const banks = { pro1, web1 };
 const initialized = new WeakSet();
 
+function progressKey(course) {
+  const { pathname } = new URL("exam-test.html", window.location.href);
+  return `portfolio-exam-progress-v1:${pathname}:${course}`;
+}
+
+function readProgress(key) {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(key));
+    if (Array.isArray(saved?.round) && Array.isArray(saved.responses)
+      && saved.responses.length < saved.round.length && typeof saved.draft === "string"
+      && saved.round.every(question => typeof question?.prompt === "string" && typeof question.answer === "string")
+      && saved.responses.every(answer => typeof answer === "string")) {
+      return saved;
+    }
+  } catch {
+    // Start a new round if the tab cannot restore its saved progress.
+  }
+  return null;
+}
+
 function showQuestionMaterials(container, { code: source, diagram }) {
   const code = container.querySelector(".exam-code");
   code.hidden = !source;
@@ -45,6 +65,7 @@ function initializeCoursePicker(training, requestedCourse) {
       : `No ${label} questions have been added yet.`;
     start.href = `exam-test.html?course=${course}`;
     start.hidden = count === 0;
+    start.textContent = readProgress(progressKey(course)) ? "Resume test" : "Start test";
   }
 
   picker.addEventListener("change", selectCourse);
@@ -78,10 +99,19 @@ function initializeTest(training, course) {
   const results = training.querySelector(".exam-results");
   const review = results.querySelector(".exam-review");
   const template = training.querySelector("#exam-review-template");
+  const key = progressKey(course);
   let round = [];
   let responses = [];
 
-  function showQuestion(focus = true) {
+  function saveProgress() {
+    try {
+      window.sessionStorage.setItem(key, JSON.stringify({ round, responses, draft: response.value }));
+    } catch {
+      // Practice still works when the browser cannot save to session storage.
+    }
+  }
+
+  function showQuestion(focus = true, draft) {
     const index = responses.length;
     const question = round[index];
     const last = index === round.length - 1;
@@ -94,20 +124,21 @@ function initializeTest(training, course) {
     response.spellcheck = !java;
     response.autocapitalize = java ? "off" : "sentences";
     response.wrap = java ? "off" : "soft";
-    response.value = java ? question.starterCode ?? "" : "";
+    response.value = draft ?? (java ? question.starterCode ?? "" : "");
     next.textContent = last ? "Finish test" : "Next question";
     end.hidden = last;
+    saveProgress();
     if (focus) prompt.focus();
   }
 
-  function startTest(focus) {
-    round = createPracticeRound(bank);
-    responses = [];
+  function startTest(focus, saved) {
+    round = saved?.round ?? createPracticeRound(bank);
+    responses = saved?.responses ?? [];
     status.hidden = true;
     results.hidden = true;
     review.replaceChildren();
     form.hidden = false;
-    showQuestion(focus);
+    showQuestion(focus, saved?.draft);
   }
 
   function finishTest() {
@@ -130,9 +161,15 @@ function initializeTest(training, course) {
     }
     form.hidden = true;
     results.hidden = false;
+    try {
+      window.sessionStorage.removeItem(key);
+    } catch {
+      // The review can still be used if session storage is unavailable.
+    }
     results.querySelector("#exam-results-title").focus();
   }
 
+  response.addEventListener("input", saveProgress);
   form.addEventListener("submit", event => {
     event.preventDefault();
     responses.push(response.value);
@@ -144,7 +181,7 @@ function initializeTest(training, course) {
     finishTest();
   });
   results.querySelector(".exam-restart").addEventListener("click", () => startTest(true));
-  startTest(false);
+  startTest(false, readProgress(key));
 }
 
 export function initializeExamTraining(training, course) {

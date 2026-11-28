@@ -19,13 +19,30 @@
         page.dataset.theme = theme;
         if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
           page.dataset.sceneryReload = "true";
+          if (theme === "light") {
+            try {
+              const preview = JSON.parse(sessionStorage.getItem("portfolio-river-preview-1"));
+              if (preview?.viewport === window.innerWidth) {
+                page.style.setProperty("--river-preview-image", `url("${preview.image}")`);
+                page.style.setProperty("--river-preview-offset", `${preview.offset}px`);
+                page.style.setProperty("--river-preview-height", `${preview.height}px`);
+                page.style.setProperty("--river-preview-width", `${preview.width}px`);
+                page.dataset.riverPreview = "true";
+              }
+              const scroll = JSON.parse(sessionStorage.getItem("portfolio-reload-scroll"));
+              if (scroll?.url === location.href && scroll.viewport === window.innerWidth && scroll.treeTransform) {
+                page.style.setProperty("--reload-tree-transform", scroll.treeTransform);
+                page.dataset.reloadTree = "true";
+              }
+            } catch {}
+          }
         }
       })();
     </script>
-    <script src="js/theme.js" defer></script>
     <meta name="description" content="Take an Exam Training practice test.">
     <script src="js/viewport.js" defer></script>
     <script src="js/page-transition.js" defer></script>
+    <script src="js/theme.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -44,6 +61,9 @@
     <!-- Dark-mode background -->
     <div class="background" aria-hidden="true">
       <div id="ascii-stars"></div>
+      <div class="watercolor-ink"></div>
+      <div class="watercolor-river watercolor-river-preview"></div>
+      <div class="watercolor-cherry-tree"></div>
     </div>
 
     <!-- Projects stays active on project detail pages. -->

@@ -66,6 +66,24 @@
     return { canvas, context };
   }
 
+  function rememberPreview(painting, geometry) {
+    try {
+      const width = Math.min(painting.width, 480);
+      const height = Math.round(width * painting.height / painting.width);
+      const preview = makeLayer(width, height, 1);
+      preview.context.drawImage(painting, 0, 0, width, height);
+      window.sessionStorage.setItem("portfolio-river-preview-1", JSON.stringify({
+        viewport: window.innerWidth,
+        image: preview.canvas.toDataURL("image/webp", 0.65),
+        offset: geometry.top - geometry.height,
+        width: geometry.width,
+        height: geometry.sceneHeight,
+      }));
+    } catch {
+      // The finished canvas can be shown even when session storage is unavailable.
+    }
+  }
+
   function sceneryDensity(width) {
     const cores = navigator.hardwareConcurrency || 0;
     const memory = navigator.deviceMemory || 0;
@@ -408,6 +426,7 @@
           try {
             if (request !== generation) return pending;
             showPainting(snapshot, geometry, key);
+            rememberPreview(snapshot, geometry);
           } finally {
             snapshot.close();
           }
@@ -430,6 +449,7 @@
         drawForest(painting.context, forest, mist, geometry);
         if (request !== generation) return pending;
         showPainting(painting.canvas, geometry, key);
+        if (water && forest) rememberPreview(painting.canvas, geometry);
         if (cache && water && forest && details && stroke && splatter && mist) {
           storeSnapshot(cache, key, painting.canvas);
         }
